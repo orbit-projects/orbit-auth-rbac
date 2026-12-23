@@ -33,6 +33,28 @@ in the README and architecture/security guides.
 Report exact Python/tool versions and test results. Local tests verify this evaluator's behavior;
 they do not verify upstream role provenance or application authorization policy.
 
+## Release readiness
+
+This package is an unpublished `0.1.0` alpha candidate. The upstream repository has no version tag
+or GitHub release, and its CI workflow builds artifacts but has no package-publishing job. A
+successful `python -m build` therefore verifies artifact creation only; it does not verify
+installation from a built artifact or release provenance.
+
+Before a first release:
+
+- Update the project version and move the shipped changes from `Unreleased` into a dated changelog
+  entry. Review `requires-python`, dependency bounds, license metadata, and the packaged README.
+- Require the hosted Python 3.11–3.14 matrix, including dependency audit and wheel/source builds, on
+  the exact commit intended for release.
+- Install and exercise the wheel and source distribution in clean environments against released
+  Orbit Auth and Core dependencies, and inspect each artifact's metadata and file contents.
+- Add and review a protected publishing workflow that records build provenance and uses short-lived
+  credentials, such as trusted publishing with OIDC where the registry supports it. Verify registry
+  ownership and release permissions before enabling publication.
+
+Until those gates and the publishing workflow are in place, do not publish this package from a local
+checkout or describe it as a published release.
+
 The current local quality matrix passes on CPython 3.11, 3.12, 3.13, and 3.14: all 20 tests, Ruff
 lint and format checks, strict mypy, dependency audits, and wheel/sdist builds pass on each
 interpreter. Editable Core and Auth distributions are skipped by pip-audit and are audited in their
