@@ -63,10 +63,11 @@ mypy
 
 ## Status
 
-This is a **v0.1.0-alpha review candidate**, not a published release. On CPython 3.11.14, 3.12.14,
-3.13.15, and 3.14.7, all 20 tests, Ruff lint and format checks, strict mypy, dependency audits, and
-wheel/sdist builds pass locally. Hosted CI and application-level authorization-policy review remain
-release gates. The policy API may change before stable release.
+This is a **v0.1.0-alpha review candidate**, not a published release. It supports CPython
+`>=3.11,<3.15`. On CPython 3.11.14, 3.12.14, 3.13.15, and 3.14.7, all 20 tests, Ruff lint and
+format checks, strict mypy, dependency audits, and wheel/sdist builds pass locally. Hosted CI and
+application-level authorization-policy review remain release gates. The policy API may change
+before stable release.
 
 Licensed under Apache-2.0.
 
