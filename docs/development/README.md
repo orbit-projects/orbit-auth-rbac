@@ -58,5 +58,7 @@ checkout or describe it as a published release.
 The current local quality matrix passes on CPython 3.11, 3.12, 3.13, and 3.14: all 20 tests, Ruff
 lint and format checks, strict mypy, dependency audits, and wheel/sdist builds pass on each
 interpreter. Editable Core and Auth distributions are skipped by pip-audit and are audited in their
-own repositories. This covers deterministic policy evaluation only; application route protection
-and authorization-policy review remain responsibilities of the integrating application.
+own repositories. Hosted CI also installs each built archive into a separate temporary target
+without resolving dependencies and verifies imports from both targets. This covers deterministic
+policy evaluation only; application route protection and authorization-policy review remain
+responsibilities of the integrating application.
