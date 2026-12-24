@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
+- Document local workspace installation instead of the unavailable PyPI install command.
 - Add exact permission checks for trusted role subjects, with bounded acyclic role inheritance and
   optional subject-to-resource attribute bindings.
 - Deny anonymous subjects, unknown roles, and missing or mismatched attributes; expose a generic
