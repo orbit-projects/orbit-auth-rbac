@@ -67,8 +67,8 @@ class PermissionAuthorizer:
     """Authorize exact permission identifiers through an immutable role mapping.
 
     Identity verification and role assignment belong to the application's security capability.
-    This package consumes only a trusted subject's immutable role collection. It has no Core
-    dependency, persistence, role hierarchy, wildcard matching, or implicit grants: unknown roles
+    This package consumes only a trusted subject's immutable role collection. Explicit, acyclic
+    role inheritance is supported; wildcard matching and implicit grants are not. Unknown roles
     and permissions are denied.
     """
 

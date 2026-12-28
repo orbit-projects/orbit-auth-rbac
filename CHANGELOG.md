@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
+- Correct `PermissionAuthorizer` documentation to describe explicit role inheritance.
 - Install the built wheel and source distribution into isolated targets and import the installed
   package in CI.
 - Document local workspace installation instead of the unavailable PyPI install command.
