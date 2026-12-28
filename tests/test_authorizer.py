@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection, Iterator, Mapping
 from dataclasses import dataclass
 
 import pytest
@@ -34,6 +35,49 @@ class Subject:
 def principal(*roles: str) -> Subject:
     """Build a trusted subject with immutable, prevalidated roles."""
     return Subject(roles=frozenset(roles))
+
+
+class LyingParentCollection(Collection[str]):
+    """Yield more parents than the reported length to exercise iteration-time bounds."""
+
+    def __contains__(self, value: object) -> bool:
+        return value == "reader"
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(("reader" for _ in range(1_025)))
+
+    def __len__(self) -> int:
+        return 1
+
+
+class LyingInheritanceMapping(Mapping[str, Collection[str]]):
+    """Yield more child entries than the reported length without allocating them up front."""
+
+    def __getitem__(self, key: str) -> Collection[str]:
+        if key != "reader":
+            raise KeyError(key)
+        return frozenset()
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(("reader" for _ in range(1_025)))
+
+    def __len__(self) -> int:
+        return 1
+
+
+class LyingAttributeMapping(Mapping[str, object]):
+    """Yield more entries than reported to exercise policy and request bounds."""
+
+    def __getitem__(self, key: str) -> object:
+        if not key.startswith("attribute-"):
+            raise KeyError(key)
+        return "value"
+
+    def __iter__(self) -> Iterator[str]:
+        return (f"attribute-{index}" for index in range(4_097))
+
+    def __len__(self) -> int:
+        return 1
 
 
 def test_permissions_are_the_union_of_exact_role_grants() -> None:
@@ -173,6 +217,24 @@ def test_role_graph_rejects_unknown_parents_and_cycles(inheritance: object) -> N
         )
 
 
+def test_role_graph_bounds_inheritance_iteration_even_if_lengths_are_inaccurate() -> None:
+    with pytest.raises(ValueError, match="inherit more than 1,024 parent roles"):
+        PermissionAuthorizer(
+            {"reader": {"records.read"}}, inherits={"reader": LyingParentCollection()}
+        )
+
+    with pytest.raises(ValueError, match="inheritance cannot contain more than 1,024 roles"):
+        PermissionAuthorizer({"reader": {"records.read"}}, inherits=LyingInheritanceMapping())
+
+
+def test_attribute_policy_bounds_binding_iteration_even_if_length_is_inaccurate() -> None:
+    with pytest.raises(ValueError, match="attribute bindings exceed the configured rule bound"):
+        PermissionAuthorizer(
+            {"reader": {"records.read"}},
+            attribute_bindings={"records.read": LyingAttributeMapping()},  # type: ignore[dict-item]
+        )
+
+
 def test_attribute_rules_enforce_tenant_and_record_scope_from_verified_claims() -> None:
     authorizer = PermissionAuthorizer(
         {"regional-editor": {"records.update"}},
@@ -233,6 +295,13 @@ def test_attribute_matching_is_typed_and_input_is_bounded() -> None:
             subject,
             "record.update",
             resource_attributes={"tenant_id": [1]},
+        )
+
+    with pytest.raises(ValueError, match="Resource attributes exceed the configured bound"):
+        authorizer.allows(
+            subject,
+            "record.update",
+            resource_attributes=LyingAttributeMapping(),  # type: ignore[arg-type]
         )
 
 

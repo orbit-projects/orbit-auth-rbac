@@ -135,19 +135,22 @@ class PermissionAuthorizer:
             return {role: frozenset() for role in grants}
         if not isinstance(inherits, Mapping):
             raise TypeError("RBAC inheritance must map roles to parent-role collections.")
-        unknown_children = set(inherits) - grants.keys()
-        if unknown_children:
-            raise ValueError("RBAC inheritance contains an undefined child role.")
         parents: dict[str, frozenset[str]] = {role: frozenset() for role in grants}
         edge_count = 0
-        for child, values in inherits.items():
-            _validate_identifier(child, kind="role")
+        for child_index, (child, values) in enumerate(inherits.items(), start=1):
+            if child_index > _MAX_ROLES:
+                raise ValueError(f"RBAC inheritance cannot contain more than {_MAX_ROLES:,} roles.")
+            normalized_child = _validate_identifier(child, kind="role")
+            if normalized_child not in grants:
+                raise ValueError("RBAC inheritance contains an undefined child role.")
             if isinstance(values, (str, bytes)) or not isinstance(values, Collection):
                 raise TypeError("Each inherited role must map to a collection of parent roles.")
-            if len(values) > _MAX_ROLES:
-                raise ValueError("An RBAC role cannot inherit more than 1,024 parent roles.")
-            selected = {_validate_identifier(parent, kind="role") for parent in values}
-            if child in selected:
+            selected: set[str] = set()
+            for parent_index, parent in enumerate(values, start=1):
+                if parent_index > _MAX_ROLES:
+                    raise ValueError("An RBAC role cannot inherit more than 1,024 parent roles.")
+                selected.add(_validate_identifier(parent, kind="role"))
+            if normalized_child in selected:
                 raise ValueError("RBAC role inheritance cannot contain a cycle.")
             if selected - grants.keys():
                 raise ValueError("RBAC inheritance references an undefined parent role.")
@@ -156,7 +159,7 @@ class PermissionAuthorizer:
                 raise ValueError(
                     "RBAC grants and inheritance edges exceed the configured combined bound."
                 )
-            parents[child] = frozenset(selected)
+            parents[normalized_child] = frozenset(selected)
         return parents
 
     @staticmethod
@@ -203,13 +206,13 @@ class PermissionAuthorizer:
             if not any(normalized_permission in values for values in grants.values()):
                 raise ValueError("Attribute bindings reference a permission with no role grant.")
             normalized: dict[str, str] = {}
-            for subject_key, resource_key in bindings.items():
+            for binding_index, (subject_key, resource_key) in enumerate(bindings.items(), start=1):
+                if rule_count + binding_index > _MAX_ATTRIBUTE_RULES:
+                    raise ValueError("RBAC attribute bindings exceed the configured rule bound.")
                 normalized_subject = _validate_identifier(subject_key, kind="subject attribute")
                 normalized_resource = _validate_identifier(resource_key, kind="resource attribute")
                 normalized[normalized_subject] = normalized_resource
             rule_count += len(normalized)
-            if rule_count > _MAX_ATTRIBUTE_RULES:
-                raise ValueError("RBAC attribute bindings exceed the configured rule bound.")
             result[normalized_permission] = MappingProxyType(normalized)
         return result
 
@@ -381,7 +384,9 @@ def _resource_attributes(
     if len(attributes) > _MAX_RESOURCE_ATTRIBUTES:
         raise ValueError("Resource attributes exceed the configured bound.")
     validated: dict[str, object] = {}
-    for key, value in attributes.items():
+    for index, (key, value) in enumerate(attributes.items(), start=1):
+        if index > _MAX_RESOURCE_ATTRIBUTES:
+            raise ValueError("Resource attributes exceed the configured bound.")
         validated_key = _validate_identifier(key, kind="resource attribute")
         if not _is_attribute_scalar(value):
             raise TypeError("Resource attributes must contain bounded scalar values.")
