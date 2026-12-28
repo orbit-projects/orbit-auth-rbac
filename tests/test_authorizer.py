@@ -44,7 +44,7 @@ class LyingParentCollection(Collection[str]):
         return value == "reader"
 
     def __iter__(self) -> Iterator[str]:
-        return iter(("reader" for _ in range(1_025)))
+        return iter("reader" for _ in range(1_025))
 
     def __len__(self) -> int:
         return 1
@@ -59,7 +59,7 @@ class LyingInheritanceMapping(Mapping[str, Collection[str]]):
         return frozenset()
 
     def __iter__(self) -> Iterator[str]:
-        return iter(("reader" for _ in range(1_025)))
+        return iter("reader" for _ in range(1_025))
 
     def __len__(self) -> int:
         return 1
@@ -89,7 +89,7 @@ class RepeatedAttributeMapping(Mapping[str, str]):
         return "tenant_id"
 
     def __iter__(self) -> Iterator[str]:
-        return iter(("tenant_id" for _ in range(3_000)))
+        return iter("tenant_id" for _ in range(3_000))
 
     def __len__(self) -> int:
         return 1
