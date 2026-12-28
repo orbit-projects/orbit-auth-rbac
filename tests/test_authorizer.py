@@ -80,6 +80,21 @@ class LyingAttributeMapping(Mapping[str, object]):
         return 1
 
 
+class RepeatedAttributeMapping(Mapping[str, str]):
+    """Repeat an entry to exercise the aggregate bound against hostile mapping iteration."""
+
+    def __getitem__(self, key: str) -> str:
+        if key != "tenant_id":
+            raise KeyError(key)
+        return "tenant_id"
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(("tenant_id" for _ in range(3_000)))
+
+    def __len__(self) -> int:
+        return 1
+
+
 def test_permissions_are_the_union_of_exact_role_grants() -> None:
     authorizer = PermissionAuthorizer(
         {"reader": {"catalog.read"}, "editor": {"catalog.write", "catalog.read"}}
@@ -232,6 +247,15 @@ def test_attribute_policy_bounds_binding_iteration_even_if_length_is_inaccurate(
         PermissionAuthorizer(
             {"reader": {"records.read"}},
             attribute_bindings={"records.read": LyingAttributeMapping()},  # type: ignore[dict-item]
+        )
+
+    with pytest.raises(ValueError, match="attribute bindings exceed the configured rule bound"):
+        PermissionAuthorizer(
+            {"reader": {"records.read", "records.write"}},
+            attribute_bindings={
+                "records.read": RepeatedAttributeMapping(),
+                "records.write": RepeatedAttributeMapping(),
+            },
         )
 
 

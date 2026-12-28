@@ -206,13 +206,13 @@ class PermissionAuthorizer:
             if not any(normalized_permission in values for values in grants.values()):
                 raise ValueError("Attribute bindings reference a permission with no role grant.")
             normalized: dict[str, str] = {}
-            for binding_index, (subject_key, resource_key) in enumerate(bindings.items(), start=1):
-                if rule_count + binding_index > _MAX_ATTRIBUTE_RULES:
+            for subject_key, resource_key in bindings.items():
+                if rule_count >= _MAX_ATTRIBUTE_RULES:
                     raise ValueError("RBAC attribute bindings exceed the configured rule bound.")
+                rule_count += 1
                 normalized_subject = _validate_identifier(subject_key, kind="subject attribute")
                 normalized_resource = _validate_identifier(resource_key, kind="resource attribute")
                 normalized[normalized_subject] = normalized_resource
-            rule_count += len(normalized)
             result[normalized_permission] = MappingProxyType(normalized)
         return result
 
