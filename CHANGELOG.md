@@ -12,3 +12,6 @@ Notable user-facing changes are recorded here.
   optional subject-to-resource attribute bindings.
 - Deny anonymous subjects, unknown roles, and missing or mismatched attributes; expose a generic
   structured `PermissionDenied` error without permission or grant details.
+- Enforce configured limits while iterating custom policy and resource mappings, even when their
+  reported lengths are inaccurate.
+- Remove stale local test, lint, type-check, audit, and build results from project documentation.
