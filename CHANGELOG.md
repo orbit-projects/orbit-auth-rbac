@@ -4,7 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
-- Remove current distribution and release-status wording from the public overview.
+- Remove distribution availability statements from the overview.
+
 ### Documentation
 
 - Remove current publication-status statements from the development guide.
