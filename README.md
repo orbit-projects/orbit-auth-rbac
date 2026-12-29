@@ -3,12 +3,8 @@
 `orbit-auth-rbac` maps trusted role identifiers to exact application permissions. It builds on the
 `orbit-auth` capability and Core's structured security-error contract. Its `Principal` already
 satisfies the structural `RoleSubject` protocol; applications can also pass their own trusted
-subject type. The package has not been published to PyPI. From the Orbit workspace root, install
-its local dependencies and development package:
-
-```bash
-python -m pip install -e ./orbit-core -e ./orbit-auth -e './orbit-auth-rbac[dev]'
-```
+subject type. This package is not currently distributed. Installation instructions will be added
+when a supported distribution is available.
 
 ```python
 from orbit_auth import Identity, Principal
