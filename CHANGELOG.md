@@ -4,6 +4,10 @@ Notable user-facing changes are recorded here.
 
 ## Unreleased
 
+### Documentation
+
+- Remove current publication-status statements from the development guide.
+
 - Correct `PermissionAuthorizer` documentation to describe explicit role inheritance.
 - Install the built wheel and source distribution into isolated targets and import the installed
   package in CI.
