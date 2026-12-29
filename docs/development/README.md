@@ -33,10 +33,8 @@ they do not verify upstream role provenance or application authorization policy.
 
 ## Release readiness
 
-This package is an unpublished alpha candidate. The upstream repository has no GitHub release, and
-its CI workflow builds artifacts but has no package-publishing job. A
-successful `python -m build` therefore verifies artifact creation only; it does not verify
-installation from a built artifact or release provenance.
+Artifact creation, installation from a built artifact, publication controls, and release provenance
+are separate checks. A successful local build establishes artifact creation only.
 
 Before a first release:
 
