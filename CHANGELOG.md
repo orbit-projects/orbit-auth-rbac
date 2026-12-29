@@ -7,7 +7,7 @@ Notable user-facing changes are recorded here.
 - Correct `PermissionAuthorizer` documentation to describe explicit role inheritance.
 - Install the built wheel and source distribution into isolated targets and import the installed
   package in CI.
-- Document local workspace installation instead of the unavailable PyPI install command.
+- Remove checkout-specific installation instructions from public documentation.
 - Add exact permission checks for trusted role subjects, with bounded acyclic role inheritance and
   optional subject-to-resource attribute bindings.
 - Deny anonymous subjects, unknown roles, and missing or mismatched attributes; expose a generic

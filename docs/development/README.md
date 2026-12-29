@@ -5,11 +5,9 @@ before claiming that the full range has been exercised.
 
 ## Local checks
 
-In a workspace checkout, install the sibling capability followed by this package's development
-tools:
+Use an environment with the required Orbit Auth and Core dependencies available, then run:
 
 ```bash
-python -m pip install -e ../orbit-auth
 python -m pip install -e '.[dev]'
 pip-audit --skip-editable --progress-spinner off
 pytest
@@ -35,8 +33,8 @@ they do not verify upstream role provenance or application authorization policy.
 
 ## Release readiness
 
-This package is an unpublished `0.1.0` alpha candidate. The upstream repository has no version tag
-or GitHub release, and its CI workflow builds artifacts but has no package-publishing job. A
+This package is an unpublished alpha candidate. The upstream repository has no GitHub release, and
+its CI workflow builds artifacts but has no package-publishing job. A
 successful `python -m build` therefore verifies artifact creation only; it does not verify
 installation from a built artifact or release provenance.
 
